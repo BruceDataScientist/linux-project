@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Student
-from app.schemas import StudentCreate
+from app.schemas import StudentCreate, StudentUpdate
 
 
 def create_student(db: Session, student: StudentCreate) -> Student:
@@ -22,3 +22,13 @@ def get_students(db: Session, skip: int = 0, limit: int = 100) -> list[Student]:
 
 def get_student(db: Session, student_id: int) -> Student | None:
     return db.get(Student, student_id)
+
+
+def update_student(
+    db: Session, db_student: Student, student: StudentUpdate
+) -> Student:
+    for field, value in student.model_dump().items():
+        setattr(db_student, field, value)
+    db.commit()
+    db.refresh(db_student)
+    return db_student

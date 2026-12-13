@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.database import Base, engine
 from app.database import get_db
-from app.schemas import StudentCreate, StudentRead
+from app.schemas import StudentCreate, StudentRead, StudentUpdate
 from app import models  # noqa: F401 - registers Student with SQLAlchemy metadata
 
 
@@ -59,3 +59,22 @@ def read_student(student_id: int, db: DatabaseSession) -> StudentRead:
             detail="Student not found",
         )
     return student
+
+
+@app.put(
+    "/students/{student_id}",
+    response_model=StudentRead,
+    tags=["students"],
+)
+def replace_student(
+    student_id: int,
+    student: StudentUpdate,
+    db: DatabaseSession,
+) -> StudentRead:
+    db_student = crud.get_student(db, student_id)
+    if db_student is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Student not found",
+        )
+    return crud.update_student(db, db_student, student)
