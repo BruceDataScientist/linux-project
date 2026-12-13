@@ -1,5 +1,6 @@
 """Database operations for student records."""
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Student
@@ -12,3 +13,8 @@ def create_student(db: Session, student: StudentCreate) -> Student:
     db.commit()
     db.refresh(db_student)
     return db_student
+
+
+def get_students(db: Session, skip: int = 0, limit: int = 100) -> list[Student]:
+    statement = select(Student).offset(skip).limit(limit).order_by(Student.id)
+    return list(db.scalars(statement).all())

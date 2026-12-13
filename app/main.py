@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, status
+from fastapi import Depends, FastAPI, Query, status
 from sqlalchemy.orm import Session
 
 from app import crud
@@ -35,3 +35,12 @@ DatabaseSession = Annotated[Session, Depends(get_db)]
 )
 def create_student(student: StudentCreate, db: DatabaseSession) -> StudentRead:
     return crud.create_student(db, student)
+
+
+@app.get("/students/", response_model=list[StudentRead], tags=["students"])
+def read_students(
+    db: DatabaseSession,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+) -> list[StudentRead]:
+    return crud.get_students(db, skip=skip, limit=limit)
