@@ -47,6 +47,24 @@ def read_students(
 
 
 @app.get(
+    "/students/search/",
+    response_model=list[StudentRead],
+    tags=["students"],
+)
+def search_students(
+    query: Annotated[str, Query(min_length=1, max_length=100)],
+    db: DatabaseSession,
+) -> list[StudentRead]:
+    query = query.strip()
+    if not query:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Search query must not be blank",
+        )
+    return crud.search_students(db, query)
+
+
+@app.get(
     "/students/{student_id}",
     response_model=StudentRead,
     tags=["students"],
