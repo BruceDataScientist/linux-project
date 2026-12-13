@@ -18,3 +18,7 @@ def create_student(db: Session, student: StudentCreate) -> Student:
 def get_students(db: Session, skip: int = 0, limit: int = 100) -> list[Student]:
     statement = select(Student).offset(skip).limit(limit).order_by(Student.id)
     return list(db.scalars(statement).all())
+
+
+def get_student(db: Session, student_id: int) -> Student | None:
+    return db.get(Student, student_id)

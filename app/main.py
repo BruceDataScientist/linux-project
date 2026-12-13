@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Query, status
+from fastapi import Depends, FastAPI, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app import crud
@@ -44,3 +44,18 @@ def read_students(
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
 ) -> list[StudentRead]:
     return crud.get_students(db, skip=skip, limit=limit)
+
+
+@app.get(
+    "/students/{student_id}",
+    response_model=StudentRead,
+    tags=["students"],
+)
+def read_student(student_id: int, db: DatabaseSession) -> StudentRead:
+    student = crud.get_student(db, student_id)
+    if student is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Student not found",
+        )
+    return student
