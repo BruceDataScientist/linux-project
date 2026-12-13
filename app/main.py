@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Query, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app import crud
@@ -78,3 +78,19 @@ def replace_student(
             detail="Student not found",
         )
     return crud.update_student(db, db_student, student)
+
+
+@app.delete(
+    "/students/{student_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=["students"],
+)
+def remove_student(student_id: int, db: DatabaseSession) -> Response:
+    student = crud.get_student(db, student_id)
+    if student is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Student not found",
+        )
+    crud.delete_student(db, student)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

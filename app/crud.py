@@ -32,3 +32,8 @@ def update_student(
     db.commit()
     db.refresh(db_student)
     return db_student
+
+
+def delete_student(db: Session, db_student: Student) -> None:
+    db.delete(db_student)
+    db.commit()
