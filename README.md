@@ -2,7 +2,32 @@
 
 A REST API for managing student records with FastAPI, SQLAlchemy, and MySQL or SQLite. Use Python 3.10 or newer.
 
-## Setup
+## Docker deployment
+
+Install Docker Desktop and start it. From this project directory, create your local environment file and replace both example passwords with strong values:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Build the API image and start the API and MySQL database in the background:
+
+```powershell
+docker compose up -d --build
+```
+
+The API is available at <http://127.0.0.1:8001>; interactive docs are at <http://127.0.0.1:8001/docs>. Check container status and logs with:
+
+```powershell
+docker compose ps
+docker compose logs -f api
+```
+
+The database is stored in the named `mysql_data` volume and persists when containers are recreated. Stop the containers with `docker compose down`. Avoid `docker compose down -v` if you want to keep the database volume.
+
+The Compose file waits for MySQL's health check before starting the API. The API connects to the database service using its Compose hostname, `db`.
+
+## Local Python setup
 
 From this project directory, create and activate a virtual environment, then install dependencies:
 
@@ -14,7 +39,7 @@ python -m pip install -r requirements.txt
 
 By default, the app uses SQLite and creates `school_student_management.db` in this project directory. No database server or environment variables are needed for local development.
 
-To use MySQL, set its connection settings before launching. Setting any `MYSQL_*` variable opts into MySQL:
+To use MySQL outside Docker, set its connection settings before launching. Setting any `MYSQL_*` variable opts into MySQL:
 
 ```powershell
 $env:MYSQL_HOST = "localhost"
@@ -34,7 +59,7 @@ CREATE DATABASE school_student_management
 
 Alternatively, set `DATABASE_URL` to a SQLAlchemy connection URL. It takes precedence over the `MYSQL_*` settings.
 
-## Run the API
+## Run the API locally
 
 Run these commands from the project directory (the one containing the `app` folder):
 
